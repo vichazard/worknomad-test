@@ -1,0 +1,15 @@
+{
+  "include": [
+    "services",
+    "shared",
+    "migrations"
+  ],
+  "venvPath": ".",
+  "venv": ".venv",
+  "extraPaths": [
+    "shared/src",
+    "services/auth-service/src",
+    "services/submission-service/src",
+    "services/classifier-service/src"
+  ]
+}

@@ -1,13 +1,14 @@
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
+from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Enum as SQLEnum, String, func
+from shared.db import Base
+from sqlalchemy import DateTime, String, Uuid, func
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
-from auth_service.db import Base
 
-
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     USER = "user"
     ADMIN = "admin"
 
@@ -15,7 +16,7 @@ class UserRole(str, Enum):
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, index=True, default=uuid4)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(SQLEnum(UserRole), default=UserRole.USER, nullable=False)

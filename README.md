@@ -20,7 +20,18 @@ Monorepo scaffold for a microservices-based photo classification platform.
 ## Quick start
 
 ```bash
+cp .env.example .env
 uv sync --all-packages
+make upgrade
 make lint
 make test
 ```
+
+The app and Alembic read the database connection from `.env` via `DATABASE_URL`.
+
+For separate deployments, each service also includes its own `.env.example` under:
+- `services/auth-service/.env.example`
+- `services/submission-service/.env.example`
+- `services/classifier-service/.env.example`
+
+Database connection is read from `DATABASE_URL` (legacy `APP_DATABASE_URL` is also accepted).

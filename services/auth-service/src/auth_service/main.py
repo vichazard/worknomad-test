@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy.orm import Session
 
-from auth_service.db import Base, engine, get_db
+from auth_service.db import get_db
 from auth_service.deps import get_current_user
 from auth_service.models import User, UserRole
 from auth_service.schemas import (
@@ -15,11 +15,6 @@ from auth_service.schemas import (
 from auth_service.security import create_access_token, hash_password, verify_password
 
 app = FastAPI(title="Auth Service", version="0.1.0")
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/healthz")

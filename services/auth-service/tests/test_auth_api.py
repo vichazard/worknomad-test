@@ -6,11 +6,11 @@ from fastapi.testclient import TestClient
 DB_FILE = Path("/tmp/auth_service_test.db")
 if DB_FILE.exists():
     DB_FILE.unlink()
-os.environ["AUTH_DATABASE_URL"] = f"sqlite+pysqlite:///{DB_FILE}"
+os.environ["DATABASE_URL"] = f"sqlite+pysqlite:///{DB_FILE}"
 os.environ["AUTH_JWT_SECRET"] = "test-secret"
 
-from auth_service.main import app
-from auth_service.db import Base, engine
+from auth_service.db import Base, engine  # noqa: E402
+from auth_service.main import app  # noqa: E402
 
 Base.metadata.create_all(bind=engine)
 
