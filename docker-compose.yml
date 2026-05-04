@@ -16,6 +16,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
   minio:
     image: minio/minio:latest
     container_name: worknomad-minio
@@ -29,6 +30,93 @@ services:
       - "9001:9001"
     volumes:
       - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.migrations
+    container_name: worknomad-migrate
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql+psycopg://worknomad:worknomad@postgres-db:5432/worknomad
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: worknomad-auth
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://worknomad:worknomad@postgres-db:5432/worknomad
+      AUTH_JWT_SECRET: change-me-in-production-with-at-least-32-chars
+      AUTH_JWT_ALGORITHM: HS256
+      AUTH_JWT_EXPIRES_MINUTES: 60
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  classifier-service:
+    build:
+      context: .
+      dockerfile: services/classifier-service/Dockerfile
+    container_name: worknomad-classifier
+    restart: unless-stopped
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  submission-service:
+    build:
+      context: .
+      dockerfile: services/submission-service/Dockerfile
+    container_name: worknomad-submission
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://worknomad:worknomad@postgres-db:5432/worknomad
+      SUBMISSION_AUTH_SERVICE_URL: http://auth-service:8001
+      SUBMISSION_CLASSIFIER_SERVICE_URL: http://classifier-service:8003
+      SUBMISSION_STORAGE_BUCKET: worknomad-submissions
+      SUBMISSION_STORAGE_ENDPOINT_URL: http://minio:9000
+      SUBMISSION_STORAGE_REGION: us-east-1
+      SUBMISSION_STORAGE_ACCESS_KEY: minioadmin
+      SUBMISSION_STORAGE_SECRET_KEY: minioadmin
+      SUBMISSION_STORAGE_USE_SSL: "false"
+      SUBMISSION_STORAGE_CONNECT_MAX_ATTEMPTS: "30"
+      SUBMISSION_STORAGE_CONNECT_BACKOFF_SECONDS: "0.2"
+      SUBMISSION_MAX_PHOTO_SIZE_BYTES: "5242880"
+      SUBMISSION_SUBMISSION_RATE_LIMIT_WINDOW_SECONDS: "60"
+      SUBMISSION_SUBMISSION_RATE_LIMIT_MAX_REQUESTS: "20"
+      SUBMISSION_BLOCKED_DESCRIPTION_KEYWORDS: '["hate","violence","terror","abuse"]'
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      classifier-service:
+        condition: service_started
 
 volumes:
   postgres_data:

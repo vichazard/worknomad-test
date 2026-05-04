@@ -38,3 +38,26 @@ Database connection is read from `DATABASE_URL` (legacy `APP_DATABASE_URL` is al
 
 See database schema/migration/indexing rationale in `docs/database-design.md`.
 See safety rules and security controls in `docs/safety-rules.md`.
+
+## Docker Compose stack
+
+The repository includes Dockerfiles for all services and a compose stack for:
+- `auth-service`
+- `submission-service`
+- `classifier-service`
+- `postgres-db`
+- `minio`
+
+Run:
+
+```bash
+docker compose up --build
+```
+
+Database migrations run automatically via the one-shot `migrate` service before app services start.
+
+Service env examples:
+- `services/auth-service/.env.example` (local)
+- `services/submission-service/.env.example` (local)
+- `services/classifier-service/.env.example` (local)
+- `services/*/.env.docker.example` (container-network defaults)

@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     storage_access_key: str = "minioadmin"
     storage_secret_key: str = "minioadmin"
     storage_use_ssl: bool = False
+    storage_connect_max_attempts: int = 30
+    storage_connect_backoff_seconds: float = 0.2
     max_photo_size_bytes: int = 5 * 1024 * 1024
     submission_rate_limit_window_seconds: int = 60
     submission_rate_limit_max_requests: int = 20
