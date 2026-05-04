@@ -10,9 +10,11 @@ from sqlalchemy import engine_from_config, pool
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "shared/src"))
 sys.path.insert(0, str(ROOT / "services/auth-service/src"))
+sys.path.insert(0, str(ROOT / "services/submission-service/src"))
 
 # Import model modules so they are registered on Base.metadata.
 import auth_service.models  # noqa: F401,E402
+import submission_service.models  # noqa: F401,E402
 from shared.db import Base  # noqa: E402
 from shared.settings import settings  # noqa: E402
 

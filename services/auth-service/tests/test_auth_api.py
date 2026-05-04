@@ -7,7 +7,7 @@ DB_FILE = Path("/tmp/auth_service_test.db")
 if DB_FILE.exists():
     DB_FILE.unlink()
 os.environ["DATABASE_URL"] = f"sqlite+pysqlite:///{DB_FILE}"
-os.environ["AUTH_JWT_SECRET"] = "test-secret"
+os.environ["AUTH_JWT_SECRET"] = "test-secret-at-least-32-characters"
 
 from auth_service.db import Base, engine  # noqa: E402
 from auth_service.main import app  # noqa: E402
