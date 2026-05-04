@@ -26,7 +26,12 @@ class FakeStorage:
         )
 
 
+def _fake_classify_submission(_payload) -> tuple[str, str]:
+    return ("standard", "Default rules-based classification")
+
+
 app_module.storage = FakeStorage()
+app_module.classify_submission = _fake_classify_submission
 Base.metadata.create_all(bind=engine)
 client = TestClient(app_module.app)
 

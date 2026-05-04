@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     )
 
     auth_service_url: str = "http://localhost:8001"
+    classifier_service_url: str = "http://localhost:8003"
     storage_bucket: str = "worknomad-submissions"
     storage_endpoint_url: str | None = "http://localhost:9000"
     storage_region: str = "us-east-1"
