@@ -38,6 +38,11 @@ class ObjectStorage:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Photo file is empty"
             )
+        if len(content) > settings.max_photo_size_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Photo exceeds maximum allowed size",
+            )
 
         extension = (file.filename or "upload.bin").split(".")[-1].lower()
         object_key = f"submissions/{uuid4()}.{extension}"

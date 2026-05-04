@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,12 @@ class Settings(BaseSettings):
     storage_access_key: str = "minioadmin"
     storage_secret_key: str = "minioadmin"
     storage_use_ssl: bool = False
+    max_photo_size_bytes: int = 5 * 1024 * 1024
+    submission_rate_limit_window_seconds: int = 60
+    submission_rate_limit_max_requests: int = 20
+    blocked_description_keywords: list[str] = Field(
+        default_factory=lambda: ["hate", "violence", "terror", "abuse"]
+    )
 
 
 settings = Settings()

@@ -37,3 +37,4 @@ For separate deployments, each service also includes its own `.env.example` unde
 Database connection is read from `DATABASE_URL` (legacy `APP_DATABASE_URL` is also accepted).
 
 See database schema/migration/indexing rationale in `docs/database-design.md`.
+See safety rules and security controls in `docs/safety-rules.md`.

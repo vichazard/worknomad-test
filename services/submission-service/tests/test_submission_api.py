@@ -82,3 +82,47 @@ def test_admin_endpoint_requires_admin_role() -> None:
         headers={"Authorization": f"Bearer {user_token}"},
     )
     assert response.status_code == 403
+
+
+def test_submission_rejects_blocked_description_keyword() -> None:
+    user_token = _token(role="user")
+    response = client.post(
+        "/submissions",
+        headers={"Authorization": f"Bearer {user_token}"},
+        files={"photo": ("face.jpg", b"img-bytes", "image/jpeg")},
+        data={
+            "name": "Alex",
+            "age": "25",
+            "place_of_living": "Berlin",
+            "gender": "male",
+            "country_of_origin": "DE",
+            "description": "contains violence keyword",
+        },
+    )
+    assert response.status_code == 400
+
+
+def test_admin_can_read_another_users_submission() -> None:
+    owner_token = _token(role="user", email="owner@example.com")
+    create_response = client.post(
+        "/submissions",
+        headers={"Authorization": f"Bearer {owner_token}"},
+        files={"photo": ("face.jpg", b"img-bytes", "image/jpeg")},
+        data={
+            "name": "Pat",
+            "age": "30",
+            "place_of_living": "Munich",
+            "gender": "female",
+            "country_of_origin": "DE",
+            "description": "normal",
+        },
+    )
+    assert create_response.status_code == 201
+    submission_id = create_response.json()["id"]
+
+    admin_token = _token(role="admin", email="admin@example.com")
+    read_response = client.get(
+        f"/submissions/{submission_id}",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert read_response.status_code == 200

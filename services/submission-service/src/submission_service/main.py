@@ -6,8 +6,15 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile, status
 
 from submission_service.classifier import classify_submission
-from submission_service.deps import DbSession, get_submitter_email, require_admin
+from submission_service.deps import (
+    DbSession,
+    enforce_submission_rate_limit,
+    get_current_user,
+    get_submitter_email,
+    require_admin,
+)
 from submission_service.models import Submission
+from submission_service.safety import validate_description
 from submission_service.schemas import SubmissionCreateForm, SubmissionResponse
 from submission_service.storage import ObjectStorage
 
@@ -39,6 +46,7 @@ def healthcheck() -> dict[str, str]:
 def create_submission(
     db: DbSession,
     submitter_email: Annotated[str, Depends(get_submitter_email)],
+    _: Annotated[None, Depends(enforce_submission_rate_limit)],
     name: Annotated[str, Form(...)],
     age: Annotated[int, Form(...)],
     place_of_living: Annotated[str, Form(...)],
@@ -60,6 +68,7 @@ def create_submission(
         country_of_origin=country_of_origin,
         description=description,
     )
+    validate_description(form.description)
     classification_result, classification_reason = classify_submission(form)
     stored_photo = get_storage().upload_photo(photo)
 
@@ -86,12 +95,13 @@ def create_submission(
 def get_submission(
     submission_id: UUID,
     db: DbSession,
-    submitter_email: Annotated[str, Depends(get_submitter_email)],
+    current_user: Annotated[dict, Depends(get_current_user)],
 ) -> SubmissionResponse:
     submission = db.get(Submission, submission_id)
     if submission is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
-    if submission.submitter_email != submitter_email:
+    is_admin = current_user.get("role") == "admin"
+    if submission.submitter_email != current_user.get("email") and not is_admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
     return SubmissionResponse.model_validate(submission)
 
