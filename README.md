@@ -35,3 +35,5 @@ For separate deployments, each service also includes its own `.env.example` unde
 - `services/classifier-service/.env.example`
 
 Database connection is read from `DATABASE_URL` (legacy `APP_DATABASE_URL` is also accepted).
+
+See database schema/migration/indexing rationale in `docs/database-design.md`.
